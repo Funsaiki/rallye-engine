@@ -2,7 +2,7 @@
   "name": "@rallye/engine",
   "version": "0.1.0",
   "private": true,
-  "description": "Moteur de regles pur — aucune dependance, aucun acces reseau ni DOM",
+  "description": "Moteur de règles d'un jeu de course en cartes — TypeScript pur, sans dépendance",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -13,5 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   }
 }
