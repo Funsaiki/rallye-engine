@@ -287,6 +287,25 @@ export function startRound(setup: RoundSetup): RoundState {
   };
 }
 
+/**
+ * Marque la presence d'un joueur.
+ *
+ * Deliberement hors du systeme d'actions : se deconnecter n'est pas un coup, ca ne se
+ * refuse pas, ca ne fait pas passer le tour et ca n'a pas a apparaitre dans le journal.
+ * Un joueur deconnecte reste dans l'ordre du tour — il revient avec le meme code (§2).
+ */
+export function setConnected(
+  state: RoundState,
+  playerId: PlayerId,
+  connected: boolean,
+): RoundState {
+  const player = state.players[playerId];
+  if (player === undefined || player.connected === connected) {
+    return state;
+  }
+  return withPlayer(state, { ...player, connected });
+}
+
 /* ------------------------------------------------------------------ */
 /* Actions legales                                                     */
 /* ------------------------------------------------------------------ */

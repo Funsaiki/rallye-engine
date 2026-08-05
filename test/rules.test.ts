@@ -6,6 +6,7 @@ import {
   isSpeedLimited,
   legalActions,
   reduce,
+  setConnected,
 } from '../src/rules.js';
 import {
   dist,
@@ -724,6 +725,24 @@ describe('tour de jeu', () => {
     );
     expect(next.discardPile).toEqual([carte]);
     expect(next.currentPlayer).toBe('p2');
+  });
+});
+
+describe('presence', () => {
+  it('marque un joueur deconnecte sans toucher au tour ni au journal', () => {
+    const state = makeRound([makePlayer('p1'), makePlayer('p2')]);
+    const next = setConnected(state, 'p2', false);
+
+    expect(playerOf(next, 'p2').connected).toBe(false);
+    expect(playerOf(next, 'p1').connected).toBe(true);
+    expect(next.currentPlayer).toBe(state.currentPlayer);
+    expect(next.log).toEqual(state.log);
+  });
+
+  it('ne cree pas d etat quand rien ne change', () => {
+    const state = makeRound([makePlayer('p1'), makePlayer('p2')]);
+    expect(setConnected(state, 'p1', true)).toBe(state);
+    expect(setConnected(state, 'inconnu', false)).toBe(state);
   });
 });
 
