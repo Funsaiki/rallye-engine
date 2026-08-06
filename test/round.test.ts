@@ -294,18 +294,18 @@ describe('manche complete', () => {
     };
     expect(summary).toMatchInlineSnapshot(`
       {
-        "actions": 167,
+        "actions": 171,
         "coupFourres": {
           "anne": [],
-          "bruno": [
-            "rightOfWay",
+          "bruno": [],
+          "chloe": [
+            "extraTank",
           ],
-          "chloe": [],
           "dimitri": [],
         },
-        "discardPile": 31,
+        "discardPile": 9,
         "drawPile": 0,
-        "log": 254,
+        "log": 262,
         "phase": {
           "kind": "roundOver",
           "reason": "exhaustion",
@@ -315,20 +315,20 @@ describe('manche complete', () => {
           "anne": [],
           "bruno": [
             "rightOfWay",
+            "drivingAce",
           ],
           "chloe": [
             "extraTank",
-            "drivingAce",
           ],
           "dimitri": [
             "punctureProof",
           ],
         },
         "totals": {
-          "anne": 650,
-          "bruno": 625,
-          "chloe": 25,
-          "dimitri": 0,
+          "anne": 850,
+          "bruno": 850,
+          "chloe": 875,
+          "dimitri": 600,
         },
       }
     `);

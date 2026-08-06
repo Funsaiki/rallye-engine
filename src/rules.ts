@@ -99,9 +99,12 @@ export function isSpeedLimited(player: PlayerState): boolean {
 /**
  * La pile de bataille permet-elle d'avancer ?
  *
- * Le Vehicule prioritaire dispense definitivement de feu vert (§5.5) : son detenteur roule
- * des le depart et repart tout seul apres avoir pare une panne, une crevaison ou un
- * accident. Il reste en revanche arrete tant que cette attaque-la n'est pas paree.
+ * Parer suffit a repartir (§5.3) : n'importe quelle parade au sommet remet la pile en
+ * marche. Le feu rouge fait exception, mais elle se resout d'elle-meme puisque son unique
+ * parade est le feu vert — qui se retrouve alors au sommet.
+ *
+ * Seule une pile vide n'est pas roulante : il faut un feu vert pour s'elancer. Le Vehicule
+ * prioritaire en dispense (§5.5), et c'est desormais la l'essentiel de son avantage.
  */
 export function isRolling(player: PlayerState): boolean {
   if (battleHazard(player) !== undefined) {
@@ -110,10 +113,10 @@ export function isRolling(player: PlayerState): boolean {
   if (hasSafety(player, 'rightOfWay')) {
     return true;
   }
+  // La fin de limite vit sur la pile de vitesse : une parade trouvee ici ne peut etre
+  // qu'un feu vert, de l'essence, une roue de secours ou des reparations.
   const card = top(player.battlePile);
-  return (
-    card !== undefined && card.card.kind === 'remedy' && card.card.remedy === 'roll'
-  );
+  return card !== undefined && card.card.kind === 'remedy';
 }
 
 /* ------------------------------------------------------------------ */
@@ -189,8 +192,9 @@ function checkPlayRemedy(
       // Il faut d'abord la parade specifique de la panne en cours.
       return { code: 'remedyMismatch', hazard: blocking };
     }
-    // Un feu vert sur une pile deja roulante n'aurait aucun effet : on l'interdit pour que
-    // `legalActions` ne propose jamais un coup vide a l'UI.
+    // Depuis que parer suffit a repartir, le feu vert ne sert plus qu'a deux choses :
+    // demarrer, et lever un feu rouge. Par-dessus une parade il n'aurait aucun effet, et
+    // `legalActions` ne doit jamais proposer un coup vide a l'UI.
     return isRolling(player) ? { code: 'alreadyRolling' } : undefined;
   }
 

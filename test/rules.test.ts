@@ -275,7 +275,7 @@ describe('attaques', () => {
 });
 
 describe('parades', () => {
-  it('ne rend pas la pile roulante apres un accident pare', () => {
+  it('repart aussitot apres un accident pare, sans feu vert', () => {
     const reparations = rem('repairs');
     const state = makeRound([
       makePlayer('p1', {
@@ -292,28 +292,54 @@ describe('parades', () => {
         cardId: reparations.id,
       }),
     );
-    expect(isRolling(playerOf(next, 'p1'))).toBe(false);
+    expect(isRolling(playerOf(next, 'p1'))).toBe(true);
   });
 
-  it('repart sans feu vert avec le vehicule prioritaire', () => {
-    const reparations = rem('repairs');
+  it('repart aussitot apres une panne ou une crevaison paree', () => {
+    for (const [attaque, parade] of [
+      ['outOfGas', 'gas'],
+      ['flatTire', 'spareTire'],
+    ] as const) {
+      const carte = rem(parade);
+      const state = makeRound([
+        makePlayer('p1', {
+          hand: [carte],
+          battlePile: [rem('roll'), haz(attaque)],
+        }),
+        makePlayer('p2'),
+      ]);
+      const next = expectOk(
+        reduce(state, { type: 'playRemedy', player: 'p1', cardId: carte.id }),
+      );
+      expect(isRolling(playerOf(next, 'p1'))).toBe(true);
+    }
+  });
+
+  it('exige toujours un feu vert apres un feu rouge', () => {
+    // La seule exception, et elle se resout d'elle-meme : l'unique parade du feu rouge
+    // est le feu vert.
+    const arrete = makePlayer('p1', { battlePile: [rem('roll'), haz('stop')] });
+    expect(isRolling(arrete)).toBe(false);
+
+    const feuVert = rem('roll');
     const state = makeRound([
       makePlayer('p1', {
-        hand: [reparations],
-        battlePile: [haz('accident')],
-        safeties: ['rightOfWay'],
+        hand: [feuVert],
+        battlePile: [rem('roll'), haz('stop')],
       }),
       makePlayer('p2'),
     ]);
-
     const next = expectOk(
-      reduce(state, {
-        type: 'playRemedy',
-        player: 'p1',
-        cardId: reparations.id,
-      }),
+      reduce(state, { type: 'playRemedy', player: 'p1', cardId: feuVert.id }),
     );
     expect(isRolling(playerOf(next, 'p1'))).toBe(true);
+  });
+
+  it('laisse le vehicule prioritaire demarrer sans feu vert', () => {
+    // C'est desormais l'essentiel de l'avantage de cette botte : les autres attendent un
+    // feu vert pour s'elancer, son detenteur part de son premier tour.
+    expect(isRolling(makePlayer('p1'))).toBe(false);
+    expect(isRolling(makePlayer('p2', { safeties: ['rightOfWay'] }))).toBe(true);
   });
 
   it('refuse une parade qui ne correspond pas a l attaque en cours', () => {
@@ -345,7 +371,7 @@ describe('parades', () => {
     expect(error.code).toBe('alreadyRolling');
   });
 
-  it('accepte un feu vert par-dessus une parade posee', () => {
+  it('refuse un feu vert par-dessus une parade, devenu sans effet', () => {
     const feuVert = rem('roll');
     const state = makeRound([
       makePlayer('p1', {
@@ -355,10 +381,10 @@ describe('parades', () => {
       makePlayer('p2'),
     ]);
 
-    const next = expectOk(
+    const error = expectFail(
       reduce(state, { type: 'playRemedy', player: 'p1', cardId: feuVert.id }),
     );
-    expect(isRolling(playerOf(next, 'p1'))).toBe(true);
+    expect(error.code).toBe('alreadyRolling');
   });
 
   it('refuse une fin de limite hors limite de vitesse', () => {
